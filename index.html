@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger — Expense Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #14201D;
+    --ink-2: #1c2c27;
+    --paper: #F4EFE3;
+    --paper-2: #EAE2CE;
+    --line: #D6CCB3;
+    --text: #21302B;
+    --text-soft: #6B7A72;
+    --mustard: #E3A857;
+    --mustard-soft: #F4DDB8;
+    --sage: #6F9077;
+    --sage-soft: #D9E4DB;
+    --rust: #C2562E;
+    --rust-soft: #F0D4C8;
+    --radius: 18px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin: 0;
+    padding: 0;
+  }
+
+  body{
+    background: var(--ink);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(227,168,87,0.06), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(111,144,119,0.08), transparent 45%);
+    font-family: 'IBM Plex Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 28px 14px 60px;
+  }
+
+  .app{
+    width: 100%;
+    max-width: 440px;
+  }
+
+  /* ---------- Header ---------- */
+  .app-header{
+    color: var(--paper);
+    padding: 6px 6px 22px;
+    text-align: left;
+  }
+
+  .app-header .eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mustard);
+    margin: 0 0 6px;
+  }
+
+  .app-header h1{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .app-header p{
+    margin: 6px 0 0;
+    font-size: 13.5px;
+    color: #C7D3CB;
+  }
+
+  /* ---------- Cards ---------- */
+  .card{
+    background: var(--paper);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 30px -18px rgba(0,0,0,0.6);
+  }
+
+  .card h2{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* ---------- Form fields ---------- */
+  label.field-label{
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  input[type="text"], input[type="number"], select{
+    width: 100%;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+  }
+
+  input::placeholder{ color: #A9A091; }
+
+  input:focus-visible, select:focus-visible, button:focus-visible{
+    outline: 2px solid var(--mustard);
+    outline-offset: 2px;
+  }
+
+  input.field-invalid{
+    border-color: var(--rust) !important;
+    box-shadow: 0 0 0 1px var(--rust);
+  }
+
+  .amount-field{
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .amount-field .currency{
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    color: var(--text-soft);
+    pointer-events: none;
+  }
+
+  .amount-field input{
+    padding-left: 28px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+  }
+
+  .amount-field.hero input{
+    font-size: 34px;
+    font-weight: 700;
+    padding: 14px 12px 14px 34px;
+    letter-spacing: -0.01em;
+  }
+
+  .amount-field.hero .currency{
+    font-size: 22px;
+    left: 16px;
+  }
+
+  .amount-field.small{
+    margin-bottom: 0;
+    flex: 1;
+  }
+  .amount-field.small input{
+    font-size: 14px;
+    padding: 10px 10px 10px 26px;
+  }
+  .amount-field.small .currency{
+    font-size: 13px;
+    left: 10px;
+  }
+
+  #expense-form input[type="text"]{ margin-bottom: 12px; }
+
+  button{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    cursor: pointer;
+    transition: transform 0.08s ease, filter 0.15s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    button{ transition: none; }
+  }
+
+  button:active{ transform: scale(0.98); }
+
+  .btn-primary{
+    background: var(--ink);
+    color: var(--paper);
+    width: 100%;
+  }
+  .btn-primary:hover{ filter: brightness(1.2); }
+
+  .btn-secondary{
+    background: var(--paper-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .btn-secondary:hover{ filter: brightness(0.97); }
+
+  /* ---------- Weekly spending bar chart ---------- */
+  .card-header-row{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .card-header-row h2{ margin: 0; }
+
+  #category-filter{
+    width: auto;
+    font-size: 12.5px;
+    padding: 8px 10px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .bar-chart{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px;
+    height: 150px;
+    border-bottom: 1.5px dashed var(--line);
+    padding-bottom: 0;
+    margin-bottom: 8px;
+  }
+
+  .bar-col{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    gap: 6px;
+  }
+
+  .bar-amount{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    color: var(--text-soft);
+    white-space: nowrap;
+  }
+
+  .bar{
+    width: 70%;
+    min-height: 4px;
+    border-radius: 5px 5px 2px 2px;
+    background: var(--sage);
+    transition: height 0.4s ease;
+  }
+
+  .bar-col.is-today .bar{
+    background: var(--mustard);
+  }
+  .bar-col.is-today .bar-amount{
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .bar-labels{
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .bar-label{
+    flex: 1;
+    text-align: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-soft);
+  }
+  .bar-label.is-today{
+    color: var(--rust);
+    font-weight: 700;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* ---------- Stats row ---------- */
+  .stats-row{
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .stat-card{
+    flex: 1;
+    background: var(--paper);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 10px 30px -18px rgba(0,0,0,0.6);
+  }
+
+  .stat-label{
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  .stat-value{
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .stat-sub{
+    display: block;
+    font-size: 11px;
+    color: var(--text-soft);
+    margin-top: 4px;
+  }
+
+  /* ---------- Bills list ---------- */
+  .bills-list{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 14px 0;
+  }
+
+  .bill-row{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .bill-name{
+    font-weight: 500;
+    font-size: 14px;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bill-amount{
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .bill-remove{
+    background: transparent;
+    border: none;
+    color: var(--text-soft);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .bill-remove:hover{ color: var(--rust); }
+
+  .bill-form{
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .bill-form input[type="text"]{ flex: 1.4; }
+  .bill-form button{ padding: 11px 14px; }
+
+  .empty-note{
+    font-size: 13px;
+    color: var(--text-soft);
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  /* ---------- Allocation / donut ---------- */
+  .allocation-wrap{
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .donut-wrap{
+    flex-shrink: 0;
+    width: 140px;
+    height: 140px;
+    position: relative;
+  }
+
+  .donut-svg{
+    width: 140px;
+    height: 140px;
+    transform: rotate(-90deg);
+  }
+
+  .donut-track{
+    fill: none;
+    stroke: var(--paper-2);
+    stroke-width: 22;
+  }
+
+  .donut-seg{
+    fill: none;
+    stroke-width: 22;
+    stroke-linecap: butt;
+    transition: stroke-dasharray 0.4s ease, stroke-dashoffset 0.4s ease;
+  }
+
+  #seg-bills{ stroke: var(--sage); }
+  #seg-spend{ stroke: var(--rust); }
+  #seg-left{ stroke: var(--mustard); }
+
+  .donut-hole{
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    bottom: 22px;
+    left: 22px;
+    border-radius: 50%;
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .donut-label{
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-soft);
+    font-weight: 600;
+  }
+
+  .donut-value{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .legend{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .legend li{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .legend .swatch{
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .legend .legend-text{
+    flex: 1;
+    color: var(--text-soft);
+  }
+
+  .legend .legend-amount{
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .overage-note{
+    margin: 16px 0 0;
+    padding: 12px 14px;
+    background: var(--rust-soft);
+    border-radius: 10px;
+    font-size: 13px;
+    color: #7A2E11;
+    line-height: 1.45;
+  }
+
+  /* ---------- Recent activity ---------- */
+  .recent-list{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .recent-row{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .recent-row:last-child{ border-bottom: none; padding-bottom: 0; }
+
+  .recent-main{
+    flex: 1;
+    min-width: 0;
+  }
+
+  .recent-desc{
+    font-weight: 500;
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .recent-meta{
+    font-size: 11.5px;
+    color: var(--text-soft);
+    margin-top: 2px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .recent-amount{
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 14.5px;
+    white-space: nowrap;
+  }
+
+  .recent-remove{
+    background: transparent;
+    border: none;
+    color: var(--text-soft);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .recent-remove:hover{ color: var(--rust); }
+
+  /* ---------- Footer ---------- */
+  .app-footer{
+    text-align: center;
+    padding-top: 8px;
+  }
+
+  .app-footer button{
+    background: transparent;
+    color: #9FB0A7;
+    border: 1px solid #3A4A45;
+    font-size: 12px;
+    padding: 8px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+  }
+  .app-footer button:hover{ color: var(--rust); border-color: var(--rust); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <p class="eyebrow">Personal finance</p>
+    <h1>Ledger</h1>
+    <p>Log what you spend, watch the week add up, and see where your salary goes.</p>
+  </header>
+
+  <!-- Add expense -->
+  <section class="card">
+    <h2>Log an expense</h2>
+    <form id="expense-form">
+      <div class="amount-field hero">
+        <span class="currency">$</span>
+        <input type="number" id="amount" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+      </div>
+      <input type="text" id="description" placeholder="Description" autocomplete="off">
+      <input type="text" id="category" placeholder="Category" list="category-options" autocomplete="off">
+      <datalist id="category-options"></datalist>
+      <button type="submit" class="btn-primary">Log it</button>
+    </form>
+  </section>
+
+  <!-- Weekly spending -->
+  <section class="card">
+    <div class="card-header-row">
+      <h2>Weekly spending</h2>
+      <select id="category-filter" aria-label="Filter by category">
+        <option value="all">All categories</option>
+      </select>
+    </div>
+    <div class="bar-chart" id="bar-chart"></div>
+    <div class="bar-labels" id="bar-labels"></div>
+  </section>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-label">Weekly average</span>
+      <span class="stat-value" id="weekly-avg">$0.00</span>
+      <span class="stat-sub">per day, last 7 days</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Projected monthly</span>
+      <span class="stat-value" id="projected-monthly">$0.00</span>
+      <span class="stat-sub">weekly average × 4</span>
+    </div>
+  </div>
+
+  <!-- Salary & bills -->
+  <section class="card">
+    <h2>Salary &amp; bills</h2>
+    <label class="field-label" for="salary">Current salary (monthly)</label>
+    <div class="amount-field">
+      <span class="currency">$</span>
+      <input type="number" id="salary" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+    </div>
+
+    <label class="field-label" style="margin-top: 12px;">Bills</label>
+    <div class="bills-list" id="bills-list"></div>
+
+    <form id="bill-form" class="bill-form">
+      <input type="text" id="bill-name" placeholder="Bill name" autocomplete="off">
+      <div class="amount-field small">
+        <span class="currency">$</span>
+        <input type="number" id="bill-amount" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+      </div>
+      <button type="submit" class="btn-secondary">Add</button>
+    </form>
+  </section>
+
+  <!-- Allocation -->
+  <section class="card">
+    <h2>Where your salary goes</h2>
+    <div class="allocation-wrap">
+      <div class="donut-wrap">
+        <svg class="donut-svg" viewBox="0 0 140 140" id="donut-svg">
+          <circle class="donut-track" cx="70" cy="70" r="58"></circle>
+          <circle class="donut-seg" id="seg-bills" cx="70" cy="70" r="58"></circle>
+          <circle class="donut-seg" id="seg-spend" cx="70" cy="70" r="58"></circle>
+          <circle class="donut-seg" id="seg-left" cx="70" cy="70" r="58"></circle>
+        </svg>
+        <div class="donut-hole">
+          <span class="donut-label">Leftover</span>
+          <span class="donut-value" id="donut-leftover">$0.00</span>
+        </div>
+      </div>
+      <ul class="legend" id="legend"></ul>
+    </div>
+    <p class="overage-note" id="overage-note" hidden></p>
+  </section>
+
+  <!-- Recent activity -->
+  <section class="card">
+    <h2>Recent activity</h2>
+    <ul class="recent-list" id="recent-list"></ul>
+  </section>
+
+  <footer class="app-footer">
+    <button id="clear-data" type="button">Clear all data</button>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const STORAGE_KEY = "ledger-app-state-v1";
+  const DEFAULT_CATEGORIES = ["Food", "Transport", "Bills", "Entertainment", "Shopping", "Health", "Other"];
+
+  // ---------- State ----------
+  function uid(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function toDateStr(d){
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  function todayStr(){
+    return toDateStr(new Date());
+  }
+
+  function defaultState(){
+    function dstr(offset){
+      const d = new Date();
+      d.setDate(d.getDate() - offset);
+      return toDateStr(d);
+    }
+    return {
+      expenses: [
+        { id: uid(), amount: 12.50, description: "Coffee & pastry", category: "Food", date: dstr(6) },
+        { id: uid(), amount: 34.20, description: "Groceries", category: "Food", date: dstr(5) },
+        { id: uid(), amount: 18.00, description: "Bus pass top-up", category: "Transport", date: dstr(4) },
+        { id: uid(), amount: 52.75, description: "Dinner out", category: "Food", date: dstr(3) },
+        { id: uid(), amount: 65.00, description: "Phone bill", category: "Bills", date: dstr(2) },
+        { id: uid(), amount: 9.40, description: "Movie ticket", category: "Entertainment", date: dstr(1) },
+        { id: uid(), amount: 26.99, description: "New headphones", category: "Shopping", date: dstr(0) }
+      ],
+      salary: 4000,
+      bills: [
+        { id: uid(), name: "Rent", amount: 840 },
+        { id: uid(), name: "Savings", amount: 1000 }
+      ]
+    };
+  }
+
+  function emptyState(){
+    return { expenses: [], salary: 0, bills: [] };
+  }
+
+  function normalizeState(s){
+    if (!s || typeof s !== "object") return defaultState();
+    if (!Array.isArray(s.expenses)) s.expenses = [];
+    if (!Array.isArray(s.bills)) s.bills = [];
+    if (typeof s.salary !== "number" || !isFinite(s.salary)) s.salary = 0;
+
+    s.expenses = s.expenses.filter(e => e && typeof e === "object").map(e => ({
+      id: e.id || uid(),
+      amount: isFinite(Number(e.amount)) ? Number(e.amount) : 0,
+      description: typeof e.description === "string" && e.description ? e.description : "Expense",
+      category: typeof e.category === "string" && e.category ? e.category : "Uncategorized",
+      date: typeof e.date === "string" ? e.date : todayStr()
+    }));
+
+    s.bills = s.bills.filter(b => b && typeof b === "object").map(b => ({
+      id: b.id || uid(),
+      name: typeof b.name === "string" && b.name ? b.name : "Bill",
+      amount: isFinite(Number(b.amount)) ? Number(b.amount) : 0
+    }));
+
+    return s;
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return normalizeState(JSON.parse(raw));
+    }catch(e){
+      console.warn("Could not read saved data, starting fresh.", e);
+    }
+    const fresh = defaultState();
+    saveState(fresh);
+    return fresh;
+  }
+
+  function saveState(s){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    }catch(e){
+      console.warn("Could not save data.", e);
+    }
+  }
+
+  let state = loadState();
+
+  // ---------- Helpers ----------
+  function fmt(n){
+    const v = Number(n) || 0;
+    return "$" + Math.abs(v).toFixed(2);
+  }
+
+  function getLast7Dates(){
+    const dates = [];
+    for (let i = 6; i >= 0; i--){
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      dates.push(toDateStr(d));
+    }
+    return dates;
+  }
+
+  const DAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
+  function dayLetter(dateStr){
+    const d = new Date(dateStr + "T00:00:00");
+    return DAY_LETTERS[d.getDay()];
+  }
+
+  function getCategories(){
+    const set = new Set(DEFAULT_CATEGORIES);
+    state.expenses.forEach(e => { if (e.category) set.add(e.category); });
+    return Array.from(set);
+  }
+
+  // ---------- Elements ----------
+  const expenseForm = document.getElementById("expense-form");
+  const amountInput = document.getElementById("amount");
+  const descriptionInput = document.getElementById("description");
+  const categoryInput = document.getElementById("category");
+  const categoryOptions = document.getElementById("category-options");
+  const categoryFilter = document.getElementById("category-filter");
+
+  const barChart = document.getElementById("bar-chart");
+  const barLabels = document.getElementById("bar-labels");
+
+  const weeklyAvgEl = document.getElementById("weekly-avg");
+  const projectedMonthlyEl = document.getElementById("projected-monthly");
+
+  const salaryInput = document.getElementById("salary");
+  const billsList = document.getElementById("bills-list");
+  const billForm = document.getElementById("bill-form");
+  const billNameInput = document.getElementById("bill-name");
+  const billAmountInput = document.getElementById("bill-amount");
+
+  const segBills = document.getElementById("seg-bills");
+  const segSpend = document.getElementById("seg-spend");
+  const segLeft = document.getElementById("seg-left");
+  const donutLeftover = document.getElementById("donut-leftover");
+  const legend = document.getElementById("legend");
+  const overageNote = document.getElementById("overage-note");
+
+  const recentList = document.getElementById("recent-list");
+  const clearDataBtn = document.getElementById("clear-data");
+
+  // ---------- Render: category lists ----------
+  function renderCategoryLists(){
+    const categories = getCategories();
+    const currentFilter = categoryFilter.value || "all";
+
+    categoryOptions.innerHTML = categories.map(c =>
+      `<option value="${escapeHtml(c)}"></option>`
+    ).join("");
+
+    categoryFilter.innerHTML = `<option value="all">All categories</option>` +
+      categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+    if (categories.includes(currentFilter) || currentFilter === "all"){
+      categoryFilter.value = currentFilter;
+    } else {
+      categoryFilter.value = "all";
+    }
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+  }
+
+  // ---------- Render: weekly bar chart ----------
+  function renderWeekly(){
+    const dates = getLast7Dates();
+    const today = todayStr();
+    const filter = categoryFilter.value || "all";
+
+    const totals = dates.map(date =>
+      state.expenses
+        .filter(e => e.date === date && (filter === "all" || e.category === filter))
+        .reduce((sum, e) => sum + e.amount, 0)
+    );
+
+    const max = Math.max(...totals, 0.01);
+
+    barChart.innerHTML = "";
+    barLabels.innerHTML = "";
+
+    dates.forEach((date, i) => {
+      const isToday = date === today;
+      const total = totals[i];
+      const heightPct = Math.max((total / max) * 100, total > 0 ? 6 : 2);
+
+      const col = document.createElement("div");
+      col.className = "bar-col" + (isToday ? " is-today" : "");
+
+      const amountEl = document.createElement("span");
+      amountEl.className = "bar-amount";
+      amountEl.textContent = total > 0 ? fmt(total) : "";
+
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.style.height = heightPct + "%";
+
+      col.appendChild(amountEl);
+      col.appendChild(bar);
+      barChart.appendChild(col);
+
+      const label = document.createElement("span");
+      label.className = "bar-label" + (isToday ? " is-today" : "");
+      label.textContent = isToday ? "Today" : dayLetter(date);
+      barLabels.appendChild(label);
+    });
+  }
+
+  // ---------- Render: stats (weekly average & projected monthly) ----------
+  // WA always reflects ALL spending in the last 7 days, regardless of the
+  // category filter above, so the salary breakdown below stays consistent.
+  function getWeeklyAverage(){
+    const dates = getLast7Dates();
+    const total = state.expenses
+      .filter(e => dates.includes(e.date))
+      .reduce((sum, e) => sum + e.amount, 0);
+    return total / 7;
+  }
+
+  function renderStats(){
+    const wa = getWeeklyAverage();
+    weeklyAvgEl.textContent = fmt(wa);
+    projectedMonthlyEl.textContent = fmt(wa * 4);
+  }
+
+  // ---------- Render: bills ----------
+  function renderBills(){
+    billsList.innerHTML = "";
+
+    if (state.bills.length === 0){
+      const empty = document.createElement("p");
+      empty.className = "empty-note";
+      empty.textContent = "No bills yet — add your rent, subscriptions, savings transfers, etc.";
+      billsList.appendChild(empty);
+      return;
+    }
+
+    state.bills.forEach(bill => {
+      const row = document.createElement("div");
+      row.className = "bill-row";
+
+      const name = document.createElement("span");
+      name.className = "bill-name";
+      name.textContent = bill.name;
+
+      const amount = document.createElement("span");
+      amount.className = "bill-amount";
+      amount.textContent = fmt(bill.amount);
+
+      const remove = document.createElement("button");
+      remove.className = "bill-remove";
+      remove.setAttribute("aria-label", "Remove " + bill.name);
+      remove.textContent = "✕";
+      remove.addEventListener("click", () => {
+        state.bills = state.bills.filter(b => b.id !== bill.id);
+        saveState(state);
+        renderBills();
+        renderAllocation();
+      });
+
+      row.appendChild(name);
+      row.appendChild(amount);
+      row.appendChild(remove);
+      billsList.appendChild(row);
+    });
+  }
+
+  function getBillsTotal(){
+    return state.bills.reduce((sum, b) => sum + b.amount, 0);
+  }
+
+  // ---------- Render: allocation donut ----------
+  function renderAllocation(){
+    const salary = Number(state.salary) || 0;
+    const billsTotal = getBillsTotal();
+    const projectedMonthly = getWeeklyAverage() * 4;
+    const leftovers = salary - projectedMonthly - billsTotal;
+
+    legend.innerHTML = "";
+    overageNote.hidden = true;
+
+    const CIRC = 2 * Math.PI * 58; // r = 58
+
+    function setSeg(circle, lengthFrac, offsetFrac){
+      const len = Math.max(lengthFrac, 0) * CIRC;
+      circle.style.strokeDasharray = `${len} ${CIRC - len}`;
+      circle.style.strokeDashoffset = (-offsetFrac * CIRC).toString();
+    }
+
+    if (salary <= 0){
+      [segBills, segSpend, segLeft].forEach(s => setSeg(s, 0, 0));
+      donutLeftover.textContent = "—";
+      donutLeftover.style.color = "var(--text)";
+      const note = document.createElement("li");
+      note.innerHTML = `<span class="legend-text">Add your monthly salary above to see how it breaks down.</span>`;
+      legend.appendChild(note);
+      return;
+    }
+
+    const segments = [
+      { circle: segBills, label: "Bills", amount: billsTotal, swatch: "#6F9077" },
+      { circle: segSpend, label: "Projected spending", amount: projectedMonthly, swatch: "#C2562E" },
+      { circle: segLeft, label: "Leftover", amount: Math.max(leftovers, 0), swatch: "#E3A857" }
+    ];
+
+    let basis = leftovers >= 0 ? salary : (billsTotal + projectedMonthly);
+    basis = basis > 0 ? basis : 1;
+
+    let cumulative = 0;
+    segments.forEach(seg => {
+      const frac = seg.amount / basis;
+      setSeg(seg.circle, frac, cumulative / basis);
+      cumulative += seg.amount;
+    });
+
+    donutLeftover.textContent = (leftovers < 0 ? "-" : "") + fmt(leftovers);
+    donutLeftover.style.color = leftovers < 0 ? "var(--rust)" : "var(--text)";
+
+    segments.forEach(seg => {
+      if (seg.amount <= 0 && !(seg.label === "Leftover" && leftovers < 0)) return;
+      const li = document.createElement("li");
+      const displayAmount = (seg.label === "Leftover" && leftovers < 0) ? leftovers : seg.amount;
+      li.innerHTML = `
+        <span class="swatch" style="background:${seg.swatch}"></span>
+        <span class="legend-text">${seg.label}</span>
+        <span class="legend-amount">${leftovers < 0 && seg.label === "Leftover" ? "-" + fmt(displayAmount) : fmt(displayAmount)}</span>
+      `;
+      legend.appendChild(li);
+    });
+
+    if (leftovers < 0){
+      overageNote.hidden = false;
+      overageNote.textContent =
+        `Your bills and projected spending add up to ${fmt(billsTotal + projectedMonthly)}, which is ${fmt(Math.abs(leftovers))} more than your salary. Something will need to flex.`;
+    }
+  }
+
+  // ---------- Render: recent activity ----------
+  function renderRecent(){
+    recentList.innerHTML = "";
+
+    const sorted = [...state.expenses].sort((a, b) => {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return a.id < b.id ? 1 : -1;
+    }).slice(0, 12);
+
+    if (sorted.length === 0){
+      const empty = document.createElement("p");
+      empty.className = "empty-note";
+      empty.textContent = "Nothing logged yet — your expenses will show up here.";
+      recentList.appendChild(empty);
+      return;
+    }
+
+    sorted.forEach(e => {
+      const row = document.createElement("li");
+      row.className = "recent-row";
+
+      const main = document.createElement("div");
+      main.className = "recent-main";
+
+      const desc = document.createElement("div");
+      desc.className = "recent-desc";
+      desc.textContent = e.description;
+
+      const meta = document.createElement("div");
+      meta.className = "recent-meta";
+      meta.textContent = `${e.category} · ${formatDateShort(e.date)}`;
+
+      main.appendChild(desc);
+      main.appendChild(meta);
+
+      const amount = document.createElement("span");
+      amount.className = "recent-amount";
+      amount.textContent = fmt(e.amount);
+
+      const remove = document.createElement("button");
+      remove.className = "recent-remove";
+      remove.setAttribute("aria-label", "Delete " + e.description);
+      remove.textContent = "✕";
+      remove.addEventListener("click", () => {
+        state.expenses = state.expenses.filter(x => x.id !== e.id);
+        saveState(state);
+        renderAll();
+      });
+
+      row.appendChild(main);
+      row.appendChild(amount);
+      row.appendChild(remove);
+      recentList.appendChild(row);
+    });
+  }
+
+  function formatDateShort(dateStr){
+    const d = new Date(dateStr + "T00:00:00");
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+
+  // ---------- Master render ----------
+  function renderAll(){
+    renderCategoryLists();
+    renderWeekly();
+    renderStats();
+    renderBills();
+    renderAllocation();
+    renderRecent();
+  }
+
+  // ---------- Events ----------
+  function flashInvalid(input){
+    input.classList.add("field-invalid");
+    input.focus();
+    setTimeout(() => input.classList.remove("field-invalid"), 1500);
+  }
+
+  expenseForm.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+
+    const amount = parseFloat(amountInput.value);
+    if (!isFinite(amount) || amount <= 0){
+      flashInvalid(amountInput);
+      return;
+    }
+
+    const description = descriptionInput.value.trim() || "Expense";
+    const category = categoryInput.value.trim() || "Uncategorized";
+
+    state.expenses.push({
+      id: uid(),
+      amount: Math.round(amount * 100) / 100,
+      description,
+      category,
+      date: todayStr()
+    });
+    saveState(state);
+
+    expenseForm.reset();
+    amountInput.focus();
+
+    renderAll();
+  });
+
+  categoryFilter.addEventListener("change", renderWeekly);
+
+  salaryInput.addEventListener("input", () => {
+    const val = parseFloat(salaryInput.value);
+    state.salary = isFinite(val) && val >= 0 ? val : 0;
+    saveState(state);
+    renderAllocation();
+  });
+
+  billForm.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+
+    const amount = parseFloat(billAmountInput.value);
+    if (!isFinite(amount) || amount < 0){
+      flashInvalid(billAmountInput);
+      return;
+    }
+
+    const name = billNameInput.value.trim() || "Bill";
+
+    state.bills.push({ id: uid(), name, amount: Math.round(amount * 100) / 100 });
+    saveState(state);
+    billForm.reset();
+    renderBills();
+    renderAllocation();
+  });
+
+  clearDataBtn.addEventListener("click", () => {
+    const ok = confirm("This will permanently erase all logged expenses, bills, and your salary. Continue?");
+    if (!ok) return;
+    state = emptyState();
+    saveState(state);
+    renderAll();
+  });
+
+  // ---------- Init ----------
+  salaryInput.value = state.salary ? state.salary : "";
+  renderAll();
+})();
+</script>
+</body>
+</html>
